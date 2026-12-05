@@ -196,7 +196,6 @@ impl Display for Info
 
         display_str(f"${self.width}%d x ${self.height}%d ${self.format}$alpha$anim", out, fmt)
     end display
-end Info
 
 // ## What the library is
 
