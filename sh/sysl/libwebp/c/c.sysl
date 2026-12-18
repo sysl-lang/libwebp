@@ -51,13 +51,13 @@ extern "WebPGetEncoderVersion" get_encoder_version() -> int
 //
 // Width and height, and a validation of the header, from the first few bytes. `width` and `height`
 // may be null where only the validation is wanted.
-extern "WebPGetInfo" get_info(data: *u8, data_size: usize, width: *int, height: *int) -> int
+extern "WebPGetInfo" get_info(data: *const u8, data_size: usize, width: *int, height: *int) -> int
 
 // **`WebPGetFeatures` itself is `static WEBP_INLINE` and has no symbol**, so it cannot be an
 // `extern`. What it does is call this with the ABI version the header was compiled against, which a
 // `c const` block below reads — so there is no shim here, only the version travelling the way
 // upstream intends it to.
-extern "WebPGetFeaturesInternal" get_features_internal(data: *u8, data_size: usize,
+extern "WebPGetFeaturesInternal" get_features_internal(data: *const u8, data_size: usize,
                                                        features: *BitstreamFeatures,
                                                        version: int) -> int
 
@@ -66,19 +66,19 @@ extern "WebPGetFeaturesInternal" get_features_internal(data: *u8, data_size: usi
 // Both of these answer storage the **library** allocated, released with `free` below, or null where
 // anything at all went wrong. Null is the whole of the diagnosis: a truncated file, a corrupt one,
 // an animation and an out-of-memory are one answer.
-extern "WebPDecodeRGBA" decode_rgba(data: *u8, data_size: usize,
+extern "WebPDecodeRGBA" decode_rgba(data: *const u8, data_size: usize,
                                     width: *int, height: *int) -> *u8
 
-extern "WebPDecodeRGB" decode_rgb(data: *u8, data_size: usize,
+extern "WebPDecodeRGB" decode_rgb(data: *const u8, data_size: usize,
                                   width: *int, height: *int) -> *u8
 
 // The same decodes into storage the **caller** already has. `stride` is the distance in bytes
 // between one row and the next, so `out_size` must be at least `stride * height`. Answers
 // `out` on success and null on failure, including a destination that is too small.
-extern "WebPDecodeRGBAInto" decode_rgba_into(data: *u8, data_size: usize, out: *u8,
+extern "WebPDecodeRGBAInto" decode_rgba_into(data: *const u8, data_size: usize, out: *u8,
                                              out_size: usize, stride: int) -> *u8
 
-extern "WebPDecodeRGBInto" decode_rgb_into(data: *u8, data_size: usize, out: *u8,
+extern "WebPDecodeRGBInto" decode_rgb_into(data: *const u8, data_size: usize, out: *u8,
                                            out_size: usize, stride: int) -> *u8
 
 // ## Encoding
@@ -90,10 +90,10 @@ extern "WebPDecodeRGBInto" decode_rgb_into(data: *u8, data_size: usize, out: *u8
 // `quality` runs from 0 to 100 and libwebp refuses anything outside it — as it refuses a width or
 // height outside `1..16383` — by answering zero, so the layer above checks both first in order to
 // say which one it was.
-extern "WebPEncodeRGBA" encode_rgba(rgba: *u8, width: int, height: int, stride: int,
+extern "WebPEncodeRGBA" encode_rgba(rgba: *const u8, width: int, height: int, stride: int,
                                     quality: f32, out: **u8) -> usize
 
-extern "WebPEncodeRGB" encode_rgb(rgb: *u8, width: int, height: int, stride: int,
+extern "WebPEncodeRGB" encode_rgb(rgb: *const u8, width: int, height: int, stride: int,
                                   quality: f32, out: **u8) -> usize
 
 // The lossless encoders take no quality, because there is nothing to trade.
@@ -101,10 +101,10 @@ extern "WebPEncodeRGB" encode_rgb(rgb: *u8, width: int, height: int, stride: int
 // **They are not `exact`**: libwebp's default rewrites the colour of fully transparent pixels to
 // whatever compresses best, which is lossless about the image and not about the bytes. Reaching the
 // `exact` flag needs `WebPEncode` and a `WebPConfig`; see the module above.
-extern "WebPEncodeLosslessRGBA" encode_lossless_rgba(rgba: *u8, width: int, height: int,
+extern "WebPEncodeLosslessRGBA" encode_lossless_rgba(rgba: *const u8, width: int, height: int,
                                                      stride: int, out: **u8) -> usize
 
-extern "WebPEncodeLosslessRGB" encode_lossless_rgb(rgb: *u8, width: int, height: int,
+extern "WebPEncodeLosslessRGB" encode_lossless_rgb(rgb: *const u8, width: int, height: int,
                                                    stride: int, out: **u8) -> usize
 
 // ## Releasing what the library allocated
